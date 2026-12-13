@@ -29,7 +29,7 @@ class MyUDPServer(socketserver.UDPServer):
             return True
         else:
             return True
-
+#test
 device = subprocess.run(["ifconfig"], capture_output=True, text = True)
 hw = re.search("..:..:..:..:..:..", device.stdout)
 ipaddr = re.search(r"[0-9]*\.[0-9]*\.[0-9]*\.[0-9]*", device.stdout, re.DOTALL)
