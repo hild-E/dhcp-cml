@@ -8,10 +8,13 @@ import socket
 class MyUDPHandler(socketserver.BaseRequestHandler):
     def setup(self):
         self.shw = struct.unpack_from('>6s',self.request[0], 6)[0].hex()
+        self.tid = struct.unpack_from('>4s', self.request[0], 46)[0].hex()
+        self.type = struct.unpack_from('>c', self.request[0], 284)[0].hex()
+
 
     def handle(self):
         data = self.request[0]
-        print(self.shw)
+        print(self.type)
         socket = self.request[1]
         print(f"{self.client_address[0]} wrote:")
         print(data)
