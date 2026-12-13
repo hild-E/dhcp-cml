@@ -7,7 +7,8 @@ import socketserver
 import socket
 class MyUDPHandler(socketserver.BaseRequestHandler):
     def setup(self):
-        self.shw = struct.unpack_from('>6s',self.request[0], 6)
+        self.shw = struct.unpack_from('>6s',self.request[0], 6)[0].hex()
+
     def handle(self):
         data = self.request[0]
         print(self.shw)
@@ -19,7 +20,6 @@ class MyUDPHandler(socketserver.BaseRequestHandler):
 class MyUDPServer(socketserver.UDPServer):
     """
     Overriden:
-        - UDPServer
         - address_family
         - socket_type
         - verify_request
@@ -29,10 +29,10 @@ class MyUDPServer(socketserver.UDPServer):
     allow_reuse_port = True
     socket_type = socket.SOCK_RAW
     def verify_request(self, request, client_address):
-        if re.fullmatch(rb'\x01.*', request[0], re.DOTALL):
+        if struct.unpack_from('>c', request[0], 35)[0] == b'D' and struct.unpack_from('>c', request[0], 37)[0] == b'C':
             return True
         else:
-            return True
+            return False
 #test
 device = subprocess.run(["ifconfig"], capture_output=True, text = True)
 hw = re.search("..:..:..:..:..:..", device.stdout)
