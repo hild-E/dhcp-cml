@@ -20,7 +20,19 @@ class MyUDPHandler(socketserver.BaseRequestHandler):
             print("hello")
         #   self.server.offer(self.shw, self.tid)
         else:
-            self.server.ack(self.shw, self.tid, self.request[0])
+
+            rip = struct.unpack_from('>4s', self.request[0], 287)[0]
+            print(rip)
+            fin = ""
+            for i in range(0,4):
+                if(isinstance(rip[i], int)):
+                    fin += '.' + str(rip[i])
+                else:
+                    fin += '.' + str(ord(rip[i]))
+            fin = fin[1:]
+            print(fin)
+
+            self.server.ack(self.shw, self.tid, rip)
         print(self.request[0])
 class MyUDPServer(socketserver.UDPServer):
     """
@@ -43,10 +55,9 @@ class MyUDPServer(socketserver.UDPServer):
     socket_type = socket.SOCK_RAW
     def offer(self, shw, tid):
         ip = self.pool.pop()
-        pkt = Ether(dst = shw)/IP(src = self.serverip, dst = ip)/UDP(sport = 67,dport = 68)/BOOTP(op = 2, ciaddr = "0.0.0.0", yiaddr = ip, chaddr = shw)/DHCP(message-type = 2, server_id = self.serverip, lease_time = self.lease, renewal_time = self.renewal, rebinding_time = self.rebinding, subnet_mask = self.mask, router = self.router, end = 255)
+        pkt = Ether(dst = shw)/IP(src = self.serverip, dst = ip)/UDP(sport = 67,dport = 68)/BOOTP(op = 2, ciaddr = "0.0.0.0", yiaddr = ip, chaddr = shw)/DHCP(message-type == 2, server_id = self.serverip, lease_time = self.lease, renewal_time = self.renewal, rebinding_time = self.rebinding, subnet_mask = self.mask, router = self.router, end = 255)
 
-    def ack(self, shw, tid, request):
-        self.rip = struct.unpack_from('>6s', request[0], 285)[0]
+    def ack(self, shw, tid, rip):
         print(rip)
 
     def server_activate(self):
