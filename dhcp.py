@@ -37,14 +37,14 @@ class MyUDPServer(socketserver.UDPServer):
     address_family = socket.AF_PACKET
     allow_reuse_port = True
     socket_type = socket.SOCK_RAW
-    def server_activate():
+    def server_activate(self):
         self.nid = b'\x0A.\x00.\x00.\x00'
         self.bid = b'\x0A.\xFF.\xFF.\xFF'
         self.mask = b'\xFF.\xFF.\xFF.\x00'
         self.pool = set()
         self.router = b'\x0A.\x00.\x00.\x01'
         for i in range(3,255):
-            pool.add(i)
+            self.pool.add(i)
         self.lease = 1800
         self.renewal = 900
         self.rebinding = 1575
