@@ -15,10 +15,12 @@ class MyUDPHandler(socketserver.BaseRequestHandler):
     def handle(self):
         print(self.myhw)
         print(self.type)
+        print(server.serverip)
         if(self.type == b'\x01'):
-            self.server.offer(self.shw, self.tid)
+            print("hello")
+        #   self.server.offer(self.shw, self.tid)
         else:
-            self.server.ack(self.shw, self.tid)
+            self.server.ack(self.shw, self.tid, self.request[0])
         print(self.request[0])
 class MyUDPServer(socketserver.UDPServer):
     """
@@ -40,22 +42,25 @@ class MyUDPServer(socketserver.UDPServer):
     allow_reuse_port = True
     socket_type = socket.SOCK_RAW
     def offer(self, shw, tid):
-        print('hello world')
-    def ack(self, shw, tid):
-        print('hello universe')
+        ip = self.pool.pop()
+        pkt = Ether(dst = shw)/IP(src = self.serverip, dst = ip)/UDP(sport = 67,dport = 68)/BOOTP(op = 2, ciaddr = "0.0.0.0", yiaddr = ip, chaddr = shw)/DHCP(message-type = 2, server_id = self.serverip, lease_time = self.lease, renewal_time = self.renewal, rebinding_time = self.rebinding, subnet_mask = self.mask, router = self.router, end = 255)
+
+    def ack(self, shw, tid, request):
+        self.rip = struct.unpack_from('>6s', request[0], 285)[0]
+        print(rip)
 
     def server_activate(self):
-        self.nid = b'\x0A.\x00.\x00.\x00'
-        self.bid = b'\x0A.\xFF.\xFF.\xFF'
-        self.mask = b'\xFF.\xFF.\xFF.\x00'
+        self.nid = '10.0.0.0'
+        self.bid = '10.255.255.255'
+        self.mask = '255.255.255.0'
         self.pool = set()
-        self.router = b'\x0A.\x00.\x00.\x01'
+        self.router = '10.0.0.1'
         for i in range(3,255):
-            self.pool.add(i)
+            self.pool.add(f"10.0.0.{i}")
         self.lease = 1800
         self.renewal = 900
         self.rebinding = 1575
-        self.serverip = b'\x0A.\x00.\x00.\x02'
+        self.serverip = '10.0.0.2'
     def verify_request(self, request, client_address):
         if struct.unpack_from('>c', request[0], 35)[0] == b'D' and struct.unpack_from('>c', request[0], 37)[0] == b'C':
             return True
