@@ -9,16 +9,13 @@ import socket
 class MyUDPHandler(socketserver.BaseRequestHandler):
     def setup(self):
         self.shw = struct.unpack_from('>6s',self.request[0], 6)[0].hex()
+        print(self.shw)
         self.tid = struct.unpack_from('>4s', self.request[0], 46)[0].hex()
         self.type = struct.unpack_from('>c', self.request[0], 284)[0]
         self.myhw = self.request[1].getsockname()[4].hex()
     def handle(self):
-        print(self.myhw)
-        print(self.type)
-        print(server.serverip)
         if(self.type == b'\x01'):
-            print("hello")
-        #   self.server.offer(self.shw, self.tid)
+            self.server.offer(self.shw, self.tid)
         else:
 
             rip = struct.unpack_from('>4s', self.request[0], 287)[0]
@@ -31,7 +28,6 @@ class MyUDPHandler(socketserver.BaseRequestHandler):
             fin = fin[1:]
 
             self.server.ack(self.shw, self.tid, fin)
-        print(self.request[0])
 class MyUDPServer(socketserver.UDPServer):
     """
     Overriden:
@@ -52,6 +48,8 @@ class MyUDPServer(socketserver.UDPServer):
     allow_reuse_port = True
     socket_type = socket.SOCK_RAW
     def offer(self, shw, tid):
+        print(shw)
+        tid = int(tid, 16)
         ip = self.pool.pop()
         pkt = Ether(
         dst = shw
@@ -71,15 +69,17 @@ class MyUDPServer(socketserver.UDPServer):
             ("subnet_mask", self.mask), 
             ("router", self.router), "end"
         ])
+        sendp(pkt, iface = 'eth0')
 
     def ack(self, shw, tid, fin):
+        tid = int(tid, 16)
         pkt = Ether(
         dst = shw
         )/IP(
-        src = self.serverip, dst = ip
+        src = self.serverip, dst = fin
         )/ UDP(
         sport = 67,dport = 68)/BOOTP(
-        op = 2, xid = tid, ciaddr = "0.0.0.0", yiaddr = ip, chaddr = shw
+        op = 2, xid = tid, ciaddr = "0.0.0.0", yiaddr = fin, chaddr = shw
         )/DHCP(
         options = [
             ("message-type", 5), 
@@ -90,6 +90,7 @@ class MyUDPServer(socketserver.UDPServer):
             ("subnet_mask", self.mask), 
             ("router", self.router), "end"
         ])
+        sendp(pkt, iface = "eth0")
 
     def server_activate(self):
         self.nid = '10.0.0.0'
