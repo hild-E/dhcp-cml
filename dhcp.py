@@ -53,15 +53,35 @@ class MyUDPServer(socketserver.UDPServer):
     socket_type = socket.SOCK_RAW
     def offer(self, shw, tid):
         ip = self.pool.pop()
-        pkt = Ether(dst = shw)/IP(src = self.serverip, dst = ip)/UDP(sport = 67,dport = 68)/BOOTP(op = 2, xid = tid, ciaddr = "0.0.0.0", yiaddr = ip, chaddr = shw)/DHCP(options = [("message-type", 2), ("server_id", self.serverip), ("lease_time", self.lease), ("renewal_time", self.renewal), ("rebinding_time",  self.rebinding), ("subnet_mask", self.mask), ("router", self.router), "end"])
+        pkt = Ether(
+        dst = shw
+        )/IP(
+        src = self.serverip, dst = ip
+        )/UDP(
+        sport = 67,dport = 68
+        )/BOOTP(
+        op = 2, xid = tid, ciaddr = "0.0.0.0", yiaddr = ip, chaddr = shw
+        )/DHCP(
+        options = [
+            ("message-type", 2), 
+            ("server_id", self.serverip), 
+            ("lease_time", self.lease), 
+            ("renewal_time", self.renewal), 
+            ("rebinding_time",  self.rebinding), 
+            ("subnet_mask", self.mask), 
+            ("router", self.router), "end"
+        ])
 
     def ack(self, shw, tid, fin):
         pkt = Ether(
-        dst = shw)/IP(
-        src = self.serverip, dst = ip)/ UDP(
+        dst = shw
+        )/IP(
+        src = self.serverip, dst = ip
+        )/ UDP(
         sport = 67,dport = 68)/BOOTP(
-        op = 2, xid = tid, ciaddr = "0.0.0.0", yiaddr = ip, chaddr = shw)/DHCP(
-            options = [
+        op = 2, xid = tid, ciaddr = "0.0.0.0", yiaddr = ip, chaddr = shw
+        )/DHCP(
+        options = [
             ("message-type", 5), 
             ("server_id", self.serverip), 
             ("lease_time", self.lease), 
@@ -69,7 +89,7 @@ class MyUDPServer(socketserver.UDPServer):
             ("rebinding_time",  self.rebinding), 
             ("subnet_mask", self.mask), 
             ("router", self.router), "end"
-            ])
+        ])
 
     def server_activate(self):
         self.nid = '10.0.0.0'
