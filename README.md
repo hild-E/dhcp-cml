@@ -12,3 +12,6 @@ In progress
 
 ## CML --Issues
 !!!Commit dates and times will not be aligned with the IRL (in real life) dates and times. This is due to the CML VM not aligning with host time. Unfortunately, there is no simple/consistent fix for this issue that I could find.
+
+## Why use **Scapy** instead of **Socket**
+I wanted to use scapy because I find it fun to craft packets and I am more familiar with it. I may release another version with the python socket library in the future. 
